@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kishu Valentine 💖</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+  background: lightpink;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  text-align: center;
+}
+h1 {
+  color: red;
+  font-size: 3rem;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse 1s infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+.btn {
+  padding: 15px 30px;
+  font-size: 1.5rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  position: absolute;
+  z-index: 10;
+  transition: transform 0.2s;
+}
+.btn:hover { transform: scale(1.2); }
+.yes { background: red; color: white; }
+.no { background: pink; color: white; }
+.hidden { display: none; }
+.emoji { font-size: 3rem; margin: 10px; position: absolute; z-index: 10; }
+canvas { position: fixed; top: 0; left: 0; pointer-events: none; }
+/* Hug/Kiss animation */
+.hugkiss {
+  position: absolute;
+  font-size: 50px;
+  animation: floatUp 2s ease forwards;
+}
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(1); opacity:1; }
+  100% { transform: translateY(-300px) scale(1.5); opacity:0; }
+}
+/* Stagnant top/bottom decorations */
+.stagnant {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+.top-decoration { top: 0; width: 100%; display: flex; justify-content: space-around; }
+.bottom-decoration { bottom: 0; width: 100%; display: flex; justify-content: space-around; }
+</style>
+</head>
+<body>
+
+<!-- Top stagnant hearts & balloons -->
+<div class="stagnant top-decoration" id="topDecor"></div>
+<div class="stagnant bottom-decoration" id="bottomDecor"></div>
+
+<h1 id="mainText">Kishu, will you be my Valentine? 💖</h1>
+<button class="btn yes" id="yesBtn">Yes 🥰</button>
+<button class="btn no" id="noBtn">No 😠</button>
+
+<div id="yesPage1" class="hidden">
+  <h1 style="top:50%; left:50%; transform:translate(-50%,-50%); position:absolute;">Aww, I lovee youu 🫶🏻</h1>
+  <div class="emoji" id="yesPage1Emoji">💖💋🤗🐣🐒</div>
+  <button class="btn yes" id="yesBtn2">Yes 🥰</button>
+</div>
+
+<div id="yesPage2" class="hidden">
+  <h1 style="top:50%; left:50%; transform:translate(-50%,-50%); position:absolute;">Hehe, I lovee youu bchaa i will always be there for you I'm yours now 🫂</h1>
+  <div class="emoji">💋💖🥰🤗🐣🐒</div>
+</div>
+
+<div id="noPage" class="hidden">
+  <h1 style="top:50%; left:50%; transform:translate(-50%,-50%); position:absolute;">Itni himmat 😠</h1>
+  <div class="emoji">😡💢🐣🐒</div>
+  <button class="btn yes" id="noToYesBtn">Yes 🥰</button>
+</div>
+
+<audio id="bgMusic" loop></audio>
+<canvas id="hearts"></canvas>
+
+<script>
+// -------------------- MUSIC --------------------
+const bgMusic = document.getElementById('bgMusic');
+bgMusic.src = "https://www.bensound.com/bensound-music/bensound-romantic.mp3";
+function playMusic(){ if(bgMusic.paused){ bgMusic.play().catch(()=>{}); } }
+document.body.addEventListener('click', playMusic, {once:true});
+
+// -------------------- ELEMENTS --------------------
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const yesPage1 = document.getElementById('yesPage1');
+const yesBtn2 = document.getElementById('yesBtn2');
+const yesPage2 = document.getElementById('yesPage2');
+const noPage = document.getElementById('noPage');
+const noToYesBtn = document.getElementById('noToYesBtn');
+const mainText = document.getElementById('mainText');
+const yesPage1Emoji = document.getElementById('yesPage1Emoji');
+
+// -------------------- PAGE FLOW --------------------
+function hideMain() {
+  yesBtn.style.display = 'none';
+  noBtn.style.display = 'none';
+  mainText.style.display = 'none';
+}
+
+yesBtn.addEventListener('click', ()=>{
+  hideMain();
+  yesPage1.classList.remove('hidden');
+  vibrate(200);
+  confettiBlast();
+  hugKissBlast();
+  animateBalloons();
+});
+
+yesBtn2.addEventListener('click', ()=>{
+  yesPage1.classList.add('hidden');
+  yesPage2.classList.remove('hidden');
+  vibrate(200);
+  confettiBlast();
+  hugKissBlast(true);
+  animateBalloons();
+});
+
+noBtn.addEventListener('click', ()=>{
+  hideMain();
+  noPage.classList.remove('hidden');
+  vibrate(400);
+  bgMusic.src = "https://www.bensound.com/bensound-music/bensound-anewbeginning.mp3";
+  bgMusic.play().catch(()=>{});
+  noPage.querySelector('.emoji').textContent = "😡💢🐣🐒";
+  animateBalloons();
+});
+
+noToYesBtn.addEventListener('click', ()=>{
+  noPage.classList.add('hidden');
+  yesPage1.classList.remove('hidden');
+  vibrate(200);
+  bgMusic.src = "https://www.bensound.com/bensound-music/bensound-romantic.mp3";
+  bgMusic.play().catch(()=>{});
+  confettiBlast();
+  hugKissBlast();
+  animateBalloons();
+});
+
+// -------------------- VIBRATION --------------------
+function vibrate(duration){ if(navigator.vibrate) navigator.vibrate(duration); }
+
+// -------------------- CONFETTI --------------------
+function confettiBlast(){
+  const duration = 2000;
+  const animationEnd = Date.now()+duration;
+  function randomInRange(min,max){return Math.random()*(max-min)+min;}
+  const interval = setInterval(()=>{
+    const timeLeft = animationEnd-Date.now();
+    if(timeLeft<=0) return clearInterval(interval);
+    const particleCount = 60*(timeLeft/duration);
+    for(let i=0;i<particleCount;i++){
+      const emoji = document.createElement('div');
+      emoji.textContent = ['🎉','💖','💋','🥰','🎈','🐣','🐒'][Math.floor(Math.random()*7)];
+      emoji.style.position='fixed';
+      emoji.style.top='-50px';
+      emoji.style.left=`${Math.random()*window.innerWidth}px`;
+      emoji.style.fontSize=`${randomInRange(25,45)}px`;
+      emoji.style.zIndex=1000;
+      document.body.appendChild(emoji);
+      const fall=()=>{
+        emoji.style.top=parseFloat(emoji.style.top)+8+'px';
+        emoji.style.left=parseFloat(emoji.style.left)+Math.sin(Date.now()/50)*2+'px';
+        if(parseFloat(emoji.style.top)<window.innerHeight+50) requestAnimationFrame(fall);
+        else document.body.removeChild(emoji);
+      };
+      fall();
+    }
+  },80);
+}
+
+// -------------------- HUG/KISS --------------------
+let hugInterval;
+function hugKissBlast(continuous=false){
+  if(continuous){
+    hugInterval = setInterval(()=>{
+      for(let i=0;i<6;i++) createHugKiss();
+    },400);
+  } else {
+    for(let i=0;i<12;i++) createHugKiss();
+  }
+}
+
+function createHugKiss(){
+  const hk=document.createElement('div');
+  hk.className='hugkiss';
+  hk.style.left=Math.random()*window.innerWidth+'px';
+  hk.textContent=['💋','🤗','💖','🥰','🐣','🐒'][Math.floor(Math.random()*6)];
+  document.body.appendChild(hk);
+  setTimeout(()=>{document.body.removeChild(hk)},2500);
+}
+
+// -------------------- BACKGROUND HEARTS --------------------
+const canvas=document.getElementById('hearts');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+class Heart{
+  constructor(){
+    this.x=Math.random()*canvas.width;
+    this.y=Math.random()*canvas.height;
+    this.size=Math.random()*20+10;
+    this.speed=Math.random()*1.5+0.5;
+    this.color=Math.random()>0.5?'red':'pink';
+    this.angle=Math.random()*2*Math.PI;
+  }
+  draw(){
+    ctx.fillStyle=this.color;
+    ctx.beginPath();
+    ctx.moveTo(this.x,this.y);
+    ctx.bezierCurveTo(this.x,this.y-this.size/2,this.x+this.size,this.y-this.size/2,this.x+this.size,this.y);
+    ctx.bezierCurveTo(this.x+this.size,this.y+this.size/2,this.x,this.y+this.size/2,this.x,this.y);
+    ctx.fill();
+  }
+  update(){
+    this.y -= this.speed;
+    this.x += Math.sin(this.angle)*0.4;
+    this.angle += 0.02;
+    if(this.y<-20){ this.y=canvas.height+20; this.x=Math.random()*canvas.width;}
+    this.draw();
+  }
+}
+const hearts=[];
+for(let i=0;i<100;i++) hearts.push(new Heart());
+function animate(){ ctx.clearRect(0,0,canvas.width,canvas.height); hearts.forEach(h=>h.update()); requestAnimationFrame(animate);}
+animate();
+window.addEventListener('resize',()=>{ canvas.width=window.innerWidth; canvas.height=window.innerHeight; });
+
+// -------------------- NO BUTTON MOVEMENT --------------------
+let noX = 300, noY = 200;
+let dx = 1, dy = 0.6; // slightly faster
+function moveNoBtn(){
+  noX += dx;
+  noY += dy;
+  if(noX<0 || noX>window.innerWidth-80) dx*=-1;
+  if(noY<0 || noY>window.innerHeight-50) dy*=-1;
+  noBtn.style.left=noX+'px';
+  noBtn.style.top=noY+'px';
+  requestAnimationFrame(moveNoBtn);
+}
+moveNoBtn();
+
+// -------------------- SEPARATE BALLOONS --------------------
+let balloonEmojis = [];
+function animateBalloons(){
+  for(let i=0;i<7;i++){
+    let balloon = document.createElement('div');
+    balloon.className='emoji';
+    balloon.textContent = '🎈';
+    balloon.style.top = window.innerHeight + 'px';
+    balloon.style.left = Math.random()*window.innerWidth+'px';
+    balloon.style.fontSize = Math.random()*40+30+'px';
+    document.body.appendChild(balloon);
+    balloonEmojis.push(balloon);
+    moveBalloon(balloon);
+  }
+}
+function moveBalloon(balloon){
+  let speed = Math.random()*2+1;
+  function animate(){
+    let top = parseFloat(balloon.style.top);
+    if(top < -50){ balloon.remove(); return; }
+    balloon.style.top = top - speed +'px';
+    balloon.style.left = parseFloat(balloon.style.left) + Math.sin(Date.now()/200)*1 +'px';
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// -------------------- TOP & BOTTOM STAGNANT DECOR --------------------
+const topDecor = document.getElementById('topDecor');
+const bottomDecor = document.getElementById('bottomDecor');
+for(let i=0;i<10;i++){
+  let heart = document.createElement('div');
+  heart.className='emoji';
+  heart.textContent = (Math.random()>0.5?'💖':'❤️');
+  topDecor.appendChild(heart.cloneNode(true));
+  bottomDecor.appendChild(heart.cloneNode(true));
+}
+</script>
+</body>
+</html>
